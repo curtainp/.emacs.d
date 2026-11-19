@@ -62,8 +62,9 @@
   (vertico-cycle t)
   (vertico-resize t)
   (vertico-count 5)
-  :config
-  (vertico-reverse-mode t))
+  ;; :config
+  ;; (vertico-reverse-mode t)
+  )
 
 (use-package orderless
   :straight t

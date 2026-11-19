@@ -44,6 +44,9 @@
         (agent-shell-google-make-authentication :login t))
   )
 
+(use-package emureader
+  :straight t)
+
 (use-package kitty-graphics
   :straight (:host github :repo "cashmeredev/kitty-graphics.el")
   :hook (tty-setup . kitty-graphics-setup)

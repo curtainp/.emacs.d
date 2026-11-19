@@ -1,10 +1,6 @@
 ;;; init-notes.el -*- lexical-binding: t -*-
 
-(use-package gnosis
-  :disabled
-  :straight t)
-
-;; Simple notes for Emacs with an efficient file-naming scheme
+ ;; Simple notes for Emacs with an efficient file-naming scheme
 (use-package denote
   :straight t
   :commands (denote-create-note denote-insert-link denote-show-backlinks-buffer)

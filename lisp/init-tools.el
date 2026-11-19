@@ -79,11 +79,29 @@
   (setq mc/cmds-to-run-for-all
         '(cw-simple-mark-sexp cw-simple-kill-region-dwim cw-simple-kill-ring-save-dwim)))
 
+(defun use-excali-build ()
+  "Build the excali native module and link it into straight's build dir."
+  (let* ((repo   (straight--repos-dir "excali-mode"))
+         (build  (straight--build-dir "excali"))
+         (module (concat "excali-module" module-file-suffix))
+         (src    (expand-file-name module repo))
+         (dst    (expand-file-name module build)))
+    (message "excali: building in %s" repo)
+    (unless (zerop (call-process "make" nil "*excali-build*" nil "-C" repo))
+      (error "excali: make failed (see *excali-build*)"))
+    (unless (file-exists-p src)
+      (error "excali: module not produced at %s" src))
+    (message "excali: module built at %s" src)
+    (make-symbolic-link src dst t)
+    (message "excali: linked %s -> %s (exists: %s)"
+             src dst (file-exists-p dst))))
+
 (use-package excali
   :straight (:host github :repo "yibie/excali-mode"
-                   :files (:defaults "excali-module.so")
-                   :pre-build (("make") ("make" "fonts")))
-  :commands (excali-open excali-new))
+                   :post-build (use-excali-build))
+  :if (>= emacs-major-version 32)
+  :commands (excali-open excali-new)
+  :mode ("\\.excalidsl\\'" . excali-dsl-mode))
 
 ;; NOTE: need to install TDlib dependency
 (use-package telega

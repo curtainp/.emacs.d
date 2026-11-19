@@ -262,6 +262,36 @@
   (setq ghostel-enable-file-detection nil)
   )
 
+(use-package ghostel-tmux
+  :straight (:host github :repo "dakra/ghostel-tmux")
+  :after ghostel
+  :custom
+  (ghostel-tmux-prefix-key "C-t")
+  :config
+  (ghostel-tmux-takeover-mode 1)
+  ;; C-t | to horizontal split
+  (when-let* ((cmd (keymap-lookup ghostel-tmux-prefix-map "%")))
+    (keymap-set ghostel-tmux-prefix-map "|"
+                (lambda () (interactive)
+                  (ghostel-tmux-command "split-window -h -c '#{pane_current_path}'")))
+    (keymap-unset ghostel-tmux-prefix-map "%" t))
+  ;; C-t - to vertical split
+  (when-let* ((cmd (keymap-lookup ghostel-tmux-prefix-map "\"")))
+    (keymap-set ghostel-tmux-prefix-map "-"
+                (lambda () (interactive)
+                  (ghostel-tmux-command "split-window -v -c '#{pane_current_path}'")))
+    (keymap-unset ghostel-tmux-prefix-map "\"" t))
+  (setq ghostel-tmux-tab-name-function
+      (lambda (window)
+        (format "%s:%s%s%s"
+                (plist-get window :index)
+                (plist-get window :name)
+                (cond ((plist-get window :bell) "!")
+                      ((plist-get window :activity) "#")
+                      (t ""))
+                (or (plist-get window :status) "")))))
+
+
 (use-package mermaid-mode
   :straight t
   :defer t)

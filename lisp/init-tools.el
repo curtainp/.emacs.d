@@ -321,4 +321,8 @@
   (advice-add 'keyboard-quit :before #'+popper-close-window-hack)
   )
 
+(use-package cve-tracer4notes
+  :straight (:host github :repo "curtainp/CVE-tracer4notes")
+  :commands (cve-tracer4notes cve-tracer4notes-update cve-tracer4notes-fetch-cve))
+
 (provide 'init-tools)

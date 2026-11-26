@@ -33,3 +33,5 @@
 /gnosis/
 /elfeed/
 *.sqlite
+*.sqlite-shm
+*.sqlite-wal

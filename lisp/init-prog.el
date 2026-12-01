@@ -125,7 +125,8 @@
   :commands eldoc-mode
   :hook (prog-mode . eldoc-mode)
   :config
-  (setq eldoc-message-function #'message))
+  (setq eldoc-message-function #'message
+        eldoc-echo-area-use-multiline-p nil))
 
 ;; [so-long] Workaround for long one-line file
 (use-package so-long

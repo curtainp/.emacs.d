@@ -224,8 +224,6 @@
  find-library-include-other-files nil
  remote-file-name-inhibit-auto-save t
  tramp-connection-timeout (* 60 10)
- duplicate-line-final-position -1
- duplicate-region-final-position -1
  echo-keystrokes-help nil
 
  ;; indent offset for language
@@ -308,9 +306,6 @@
 (setq help-enable-autoload nil)
 (setq help-enable-symbol-autoload nil)
 (setq help-window-select t)  ;; Focus new help windows when opened
-
-(setq flymake-show-diagnostics-at-end-of-line nil)
-(setq flymake-wrap-around nil)
 
 (setq hl-line-sticky-flag nil)
 (setq global-hl-line-sticky-flag nil)

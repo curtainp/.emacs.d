@@ -325,4 +325,12 @@
   :straight (:host github :repo "curtainp/CVE-tracer4notes")
   :commands (cve-tracer4notes cve-tracer4notes-update cve-tracer4notes-fetch-cve))
 
+(use-package advent-mode
+  :straight (:host github :repo "vkazanov/advent-mode")
+  :custom
+  (advent-root-dir "~/workspace/projects/aoc")
+  (advent-keymap-prefix "C-c a")
+  :config
+  (global-advent-mode 1))
+
 (provide 'init-tools)

@@ -131,6 +131,8 @@
 ;; auto-saved data.
 (setq auto-save-no-message t)
 
+(setq-default display-fill-column-indicator-character ?\u2502)
+
 (when noninteractive
   ;; The command line interface
   (setq enable-dir-local-variables nil)

@@ -128,6 +128,21 @@
   (setq eldoc-message-function #'message
         eldoc-echo-area-use-multiline-p nil))
 
+;;;; Built-in on-the-fly diagnostics
+(use-package flymake
+  :straight nil
+  :commands flymake-mode
+  :hook (prog-mode . flymake-mode)
+  :bind (:map flymake-mode-map
+              ("M-g f" . consult-flymake)
+              ("C-c ! n" . flymake-goto-next-error)
+              ("C-c ! p" . flymake-goto-prev-error)
+              ("C-c ! l" . flymake-show-buffer-diagnostics)
+              ("C-c ! L" . flymake-show-project-diagnostics))
+  :custom
+  (flymake-fringe-indicator-position 'left-fringe)
+  (flymake-show-diagnostics-at-end-of-line nil))
+
 ;; [so-long] Workaround for long one-line file
 (use-package so-long
   :straight nil

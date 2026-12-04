@@ -39,6 +39,9 @@
   (lsp-keep-workspace-alive nil)
   ;; Completion: use Corfu + Cape instead of company-mode
   (lsp-completion-provider :none)
+  ;; Diagnostics: delegate to Flymake and hide LSP's duplicate modeline counter
+  (lsp-diagnostics-provider :flymake)
+  (lsp-modeline-diagnostics-enable nil)
   ;; Formatting: delegate to Apheleia instead of LSP
   (lsp-enable-indentation nil)
   (lsp-enable-on-type-formatting nil)
@@ -52,6 +55,7 @@
   (lsp-eldoc-render-all nil)
   (lsp-semantic-tokens-enable t)
   (lsp-headerline-breadcrumb-enable t)
+  (lsp-headerline-breadcrumb-enable-diagnostics nil)
   (lsp-lens-enable t)
   (lsp-inlay-hint-enable t)
   ;; Rust Analyzer tuning

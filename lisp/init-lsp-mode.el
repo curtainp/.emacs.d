@@ -35,6 +35,16 @@
       (setq-local flymake-diagnostic-functions '(lsp-diagnostics--flymake-backend))
       (when (null (bound-and-true-p lsp-diagnostics--flymake-report-fn))
         (flymake-start))))
+  (defun +lsp-signature-echo (str)
+    "Show single-line signature STR in the echo area without resizing windows."
+    (unless (active-minibuffer-window)
+      (let ((message-log-max nil)
+            (message-truncate-lines t)
+            (resize-mini-windows nil))
+        (if str
+            (message "%s" (car (split-string str "\n")))
+          (message nil)))))
+
   :hook (((python-mode
            python-ts-mode
            c-mode c-ts-mode
@@ -65,9 +75,11 @@
   (lsp-modeline-code-actions-enable nil)
   (lsp-signature-auto-activate '(:on-trigger-char :on-server-request))
   (lsp-signature-render-documentation nil)
+  (lsp-signature-function #'+lsp-signature-echo)
   (lsp-eldoc-enable-hover nil)
   (lsp-eldoc-render-all nil)
-  (lsp-semantic-tokens-enable t)
+  (lsp-enable-symbol-highlighting nil)
+  (lsp-semantic-tokens-enable nil)
   (lsp-headerline-breadcrumb-enable t)
   (lsp-headerline-breadcrumb-enable-diagnostics nil)
   (lsp-lens-enable t)

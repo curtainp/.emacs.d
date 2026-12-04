@@ -125,7 +125,15 @@
   :commands eldoc-mode
   :hook (prog-mode . eldoc-mode)
   :config
-  (setq eldoc-message-function #'message
+  (defun +eldoc-message-no-resize (format-string &rest args)
+    "Display ElDoc on a single echo-area line without resizing windows."
+    (let ((message-log-max nil)
+          (message-truncate-lines t)
+          (resize-mini-windows nil))
+      (if format-string
+          (message "%s" (car (split-string (apply #'format format-string args) "\n")))
+        (message nil))))
+  (setq eldoc-message-function #'+eldoc-message-no-resize
         eldoc-echo-area-use-multiline-p nil))
 
 ;;;; Built-in on-the-fly diagnostics

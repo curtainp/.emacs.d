@@ -59,7 +59,7 @@
   :custom
   (lsp-session-file (expand-file-name "var/lsp-session-v1" user-emacs-directory))
   (lsp-log-io nil)
-  (lsp-idle-delay 0.1)
+  (lsp-idle-delay 0.500)
   (lsp-keep-workspace-alive nil)
   ;; Completion: use Corfu + Cape instead of company-mode
   (lsp-completion-provider :none)
@@ -79,7 +79,7 @@
   (lsp-eldoc-enable-hover nil)
   (lsp-eldoc-render-all nil)
   (lsp-enable-symbol-highlighting nil)
-  (lsp-semantic-tokens-enable nil)
+  (lsp-semantic-tokens-enable t)
   (lsp-headerline-breadcrumb-enable t)
   (lsp-headerline-breadcrumb-enable-diagnostics nil)
   (lsp-lens-enable t)

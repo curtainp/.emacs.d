@@ -265,6 +265,7 @@
   :hook (prog-mode . rainbow-delimiters-mode))
 
 (use-package symbol-overlay
+  :disabled
   :straight t
   :commands symbol-overlay-mode
   :hook ((prog-mode html-mode yaml-mode conf-mode) . symbol-overlay-mode)

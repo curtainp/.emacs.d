@@ -26,15 +26,21 @@
   ;; already reported by the LSP server, so it is safe on untrusted buffers.
   (put 'lsp-diagnostics--flymake-backend 'flymake-always-safe t)
 
+  (defun +lsp-mode-clear-flymake-backends ()
+    "Clear major-mode Flymake backends before LSP enables `flymake-mode'."
+    ;; Avoid redundant/untrusted major-mode backends (e.g. `python-flymake',
+    ;; `rust-ts-flymake') running alongside LSP, matching Eglot's behavior.
+    (setq-local flymake-diagnostic-functions nil))
+
+  (with-eval-after-load 'lsp-diagnostics
+    (advice-add #'lsp-diagnostics--flymake-setup :before #'+lsp-mode-clear-flymake-backends))
+
   (defun +lsp-mode-setup-flymake ()
-    "Use LSP as the sole Flymake backend and start it if `flymake-mode' was already active."
+    "Ensure Flymake starts its LSP backend if `flymake-mode' was already active."
     (when (and lsp-diagnostics-mode
-               (bound-and-true-p flymake-mode))
-      ;; Avoid redundant/untrusted major-mode backends (e.g. `rust-ts-flymake')
-      ;; running alongside LSP, matching Eglot's default behavior.
-      (setq-local flymake-diagnostic-functions '(lsp-diagnostics--flymake-backend))
-      (when (null (bound-and-true-p lsp-diagnostics--flymake-report-fn))
-        (flymake-start))))
+               (bound-and-true-p flymake-mode)
+               (null (bound-and-true-p lsp-diagnostics--flymake-report-fn)))
+      (flymake-start)))
   (defun +lsp-signature-echo (str)
     "Show single-line signature STR in the echo area without resizing windows."
     (unless (active-minibuffer-window)
@@ -91,7 +97,18 @@
   (lsp-rust-analyzer-display-lifetime-elision-hints-enable "skip_trivial")
   (lsp-rust-analyzer-display-lifetime-elision-hints-use-parameter-names t)
   (lsp-rust-analyzer-closure-return-type-hints "always")
-  (lsp-rust-analyzer-discriminants-hints "always"))
+  (lsp-rust-analyzer-discriminants-hints "always")
+  :config
+  ;; Upstream `lsp-method-requirements' registers synthetic names (e.g.
+  ;; "textDocument/semanticTokensRangeProvider") rather than the actual JSON-RPC
+  ;; method names, causing `lsp--find-workspaces-for' to broadcast semanticTokens
+  ;; requests to every workspace—which crashes add-on servers like `ruff' before
+  ;; their `initialized' handshake completes.
+  (dolist (method '("textDocument/semanticTokens/full"
+                    "textDocument/semanticTokens/full/delta"
+                    "textDocument/semanticTokens/range"))
+    (setf (alist-get method lsp-method-requirements nil nil #'equal)
+          '(:capability :semanticTokensProvider))))
 
 (use-package lsp-ui
   :straight t

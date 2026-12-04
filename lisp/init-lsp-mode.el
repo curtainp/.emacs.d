@@ -22,6 +22,19 @@
                   (cons (cape-capf-buster #'lsp-completion-at-point)
                         (remq #'lsp-completion-at-point
                               completion-at-point-functions)))))
+  ;; Like built-in `eglot-flymake-backend', this backend only reads diagnostics
+  ;; already reported by the LSP server, so it is safe on untrusted buffers.
+  (put 'lsp-diagnostics--flymake-backend 'flymake-always-safe t)
+
+  (defun +lsp-mode-setup-flymake ()
+    "Use LSP as the sole Flymake backend and start it if `flymake-mode' was already active."
+    (when (and lsp-diagnostics-mode
+               (bound-and-true-p flymake-mode))
+      ;; Avoid redundant/untrusted major-mode backends (e.g. `rust-ts-flymake')
+      ;; running alongside LSP, matching Eglot's default behavior.
+      (setq-local flymake-diagnostic-functions '(lsp-diagnostics--flymake-backend))
+      (when (null (bound-and-true-p lsp-diagnostics--flymake-report-fn))
+        (flymake-start))))
   :hook (((python-mode
            python-ts-mode
            c-mode c-ts-mode
@@ -29,6 +42,7 @@
           . lsp-deferred)
          (zig-ts-mode . +lsp-zig-deferred)
          (lsp-completion-mode . +lsp-mode-setup-completion)
+         (lsp-diagnostics-mode . +lsp-mode-setup-flymake)
          (lsp-mode . lsp-enable-which-key-integration))
   :bind (:map lsp-mode-map
               ("C-c C-f" . apheleia-format-buffer))

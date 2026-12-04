@@ -207,6 +207,11 @@
 (use-package rustic
   :straight t
   :mode ("\\.rs\\'" . rustic-mode)
+  :hook ((rustic-mode rust-ts-mode) . +rust-disable-ts-flymake)
+  :init
+  (defun +rust-disable-ts-flymake ()
+    "Disable built-in `rust-ts-flymake' so it does not run or warn alongside LSP."
+    (remove-hook 'flymake-diagnostic-functions #'rust-ts-flymake t))
   :custom
   (rustic-lsp-client (pcase cw-emacs-lsp-client
                        ('lsp-mode 'lsp-mode)

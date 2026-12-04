@@ -103,7 +103,40 @@
   (lsp-ui-sideline-enable t)
   (lsp-ui-sideline-show-diagnostics t)
   (lsp-ui-sideline-show-hover nil)
-  (lsp-ui-sideline-show-code-actions nil))
+  (lsp-ui-sideline-show-code-actions nil)
+  :config
+  (defun +lsp-ui-doc-border-color ()
+    "Return a subtle divider/border color from the active theme."
+    (or (face-foreground 'vertical-border nil t)
+        (face-foreground 'shadow nil t)
+        "gray50"))
+
+  (defun +lsp-ui-doc-sync-theme ()
+    "Match `lsp-ui-doc-border' to the active theme."
+    (setq lsp-ui-doc-border (+lsp-ui-doc-border-color)))
+
+  (defun +lsp-ui-doc-handle-hr-lines ()
+    "Render Markdown horizontal rules as clean, theme-matched full-width lines."
+    (let ((color (+lsp-ui-doc-border-color))
+          next)
+      (goto-char (point-min))
+      (while (setq next (next-single-property-change (or next (point-min)) 'markdown-hr))
+        (when (get-text-property next 'markdown-hr)
+          (goto-char next)
+          (let ((bolp (bolp))
+                (before (char-before)))
+            (delete-region (point) (save-excursion (forward-visible-line 1) (point)))
+            (insert
+             (concat
+              (when (and bolp before (not (eq before ?\n)))
+                (propertize "\n" 'face '(:height 0.4)))
+              (propertize "\n" 'face (list :overline color :height 0.5 :extend t)))))
+          (setq next (point))))))
+
+  (with-eval-after-load 'lsp-ui-doc
+    (+lsp-ui-doc-sync-theme)
+    (add-hook 'modus-themes-after-load-theme-hook #'+lsp-ui-doc-sync-theme)
+    (advice-add #'lsp-ui-doc--handle-hr-lines :override #'+lsp-ui-doc-handle-hr-lines)))
 
 (provide 'init-lsp-mode)
 ;;; init-lsp-mode.el ends here

@@ -61,8 +61,26 @@
   (:map prog-mode-map
         ("C-c C-f" . apheleia-format-buffer))
   :config
+  (defun +apheleia-rust-edition ()
+    "Return the Rust edition from the nearest `Cargo.toml', defaulting to \"2024\"."
+    (let ((dir default-directory)
+          edition)
+      (while (and dir (not edition))
+        (if-let* ((root (locate-dominating-file dir "Cargo.toml"))
+                  (cargo-toml (expand-file-name "Cargo.toml" root)))
+            (progn
+              (with-temp-buffer
+                (insert-file-contents cargo-toml)
+                (when (re-search-forward "^[ \t]*edition[ \t]*=[ \t]*\"\\([0-9]+\\)\"" nil t)
+                  (setq edition (match-string 1))))
+              (let ((parent (file-name-directory (directory-file-name root))))
+                (setq dir (unless (equal parent root) parent))))
+          (setq dir nil)))
+      (or edition "2024")))
+
   (setf (alist-get 'rustfmt apheleia-formatters)
-        '("apheleia-from-project-root" "Cargo.lock" "cargo" "--quiet" "fmt" "--" "--quiet" "--emit" "stdout"))
+        '("rustfmt" "--quiet" "--emit" "stdout"
+          "--edition" (+apheleia-rust-edition)))
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
   (setf (alist-get 'python-mode apheleia-mode-alist) '(ruff-isort ruff))
   (setf (alist-get 'css-mode apheleia-mode-alist) 'prettier)
@@ -115,8 +133,8 @@
   :commands telega
   :hook (telega-load . telega-notifications-mode)
   :bind (:map telega-prefix-map
-         ("p" . telega-notifications-history)
-         )
+              ("p" . telega-notifications-history)
+              )
   :bind-keymap
   ("C-c t" . telega-prefix-map)
   :config
@@ -154,15 +172,15 @@
                                  ;; (gt-libre-engine :if 'word)
                                  )
                        :render (list ;; (gt-overlay-render :if 'selection)
-                                     ;; (gt-posframe-pop-render :if 'word)
-                                     (gt-buffer-render))))
+                                ;; (gt-posframe-pop-render :if 'word)
+                                (gt-buffer-render))))
           ;; TODO: add more translators
           ))
   (when (memq system-type '(gnu gnu/linux gnu/kfreebsd))
-      (setopt gt-tts-native-engine 'espeak-ng)
-      (cl-defmethod gt-speech ((engine (eql 'espeak-ng)) text lang &optional play-fn)
-        (let ((command (format "espeak-ng -v %s \"%s\"" lang text)))
-          (start-process-shell-command "espeak-ng" nil command)))))
+    (setopt gt-tts-native-engine 'espeak-ng)
+    (cl-defmethod gt-speech ((engine (eql 'espeak-ng)) text lang &optional play-fn)
+      (let ((command (format "espeak-ng -v %s \"%s\"" lang text)))
+        (start-process-shell-command "espeak-ng" nil command)))))
 
 (use-package buffer-to-pdf
   :disabled

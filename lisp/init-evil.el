@@ -85,7 +85,20 @@
          "gi" 'eglot-find-implementation
          "gI" 'eglot-find-implementation
          "K"  'eldoc-doc-buffer
-         "gp" 'xref-find-definitions-other-window))))
+         "gp" 'xref-find-definitions-other-window)))
+    ('lsp-mode
+     (with-eval-after-load 'lsp-mode
+       (evil-define-key '(normal visual) 'global
+         "ga" 'lsp-execute-code-action
+         "gd" 'lsp-find-definition
+         "gr" 'lsp-find-references
+         "gR" 'lsp-rename
+         "[d" 'flymake-goto-prev-error
+         "]d" 'flymake-goto-next-error
+         "gi" 'lsp-find-implementation
+         "gI" 'lsp-find-implementation
+         "K"  'lsp-ui-doc-glance
+         "gp" 'lsp-ui-peek-find-definitions))))
   (with-eval-after-load "evil"
     (evil-define-operator my-evil-comment-or-uncomment (beg end)
       "Toggle comment for the region between BEG and END."

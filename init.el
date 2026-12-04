@@ -31,14 +31,16 @@
   :group 'cw-emacs
   :type 'boolean)
 
-(defcustom cw-emacs-lsp-client 'eglot
+(defcustom cw-emacs-lsp-client 'lsp-mode
   "The LSP client to use.
 `lsp-bridge' uses lsp-bridge with acm completion.
-`eglot' uses eglot with corfu, cape, and emacs-lsp-booster."
+`eglot' uses eglot with corfu and cape.
+`lsp-mode' uses lsp-mode with corfu and cape."
   :group 'cw-emacs
   :type '(choice
           (const :tag "LSP Bridge" lsp-bridge)
-          (const :tag "Eglot" eglot)))
+          (const :tag "Eglot" eglot)
+          (const :tag "LSP Mode" lsp-mode)))
 
 (defcustom cw-emacs-modal nil
   "The modal approach to use. `nil' for vanilla Emacs."
@@ -88,6 +90,7 @@
 (pcase cw-emacs-lsp-client
   ('lsp-bridge (require 'init-lsp-bridge))
   ('eglot      (require 'init-eglot))
+  ('lsp-mode   (require 'init-lsp-mode))
   (_           (message "Happy Hacking!")))
 (require 'init-nav)
 (require 'init-search)

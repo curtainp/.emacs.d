@@ -45,6 +45,7 @@
           (consult-location . ,eager-update-properties-no-sort)
           (kill-ring (styles . (emacs22 orderless)))
           (eglot (styles orderless))
+          (lsp-capf (styles orderless))
           )))
 
 (use-package vertico

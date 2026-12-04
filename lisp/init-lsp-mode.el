@@ -1,0 +1,72 @@
+;;; init-lsp-mode.el --- LSP Mode + Corfu/Orderless configuration -*- lexical-binding: t -*-
+
+(require 'init-corfu)
+
+(use-package lsp-mode
+  :straight t
+  :commands (lsp lsp-deferred)
+  :init
+  (defun +lsp-zig-deferred ()
+    "Start `lsp-mode' for Zig without semantic tokens or inlay hints."
+    ;; ZLS 0.17.0 can panic in type analysis for either request.
+    (setq-local lsp-semantic-tokens-enable nil
+                lsp-inlay-hint-enable nil)
+    (lsp-deferred))
+
+  (defun +lsp-mode-setup-completion ()
+    "Integrate `lsp-mode' CAPF with Corfu, Cape, and Orderless."
+    (when lsp-completion-mode
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(orderless))
+      (setq-local completion-at-point-functions
+                  (cons (cape-capf-buster #'lsp-completion-at-point)
+                        (remq #'lsp-completion-at-point
+                              completion-at-point-functions)))))
+  :hook (((python-mode
+           python-ts-mode
+           c-mode c-ts-mode
+           c++-mode c++-ts-mode)
+          . lsp-deferred)
+         (zig-ts-mode . +lsp-zig-deferred)
+         (lsp-completion-mode . +lsp-mode-setup-completion)
+         (lsp-mode . lsp-enable-which-key-integration))
+  :custom
+  (lsp-session-file (expand-file-name "var/lsp-session-v1" user-emacs-directory))
+  (lsp-log-io nil)
+  (lsp-idle-delay 0.1)
+  (lsp-keep-workspace-alive nil)
+  ;; Completion: use Corfu + Cape instead of company-mode
+  (lsp-completion-provider :none)
+  ;; UI & echo area behavior
+  (lsp-modeline-code-actions-enable nil)
+  (lsp-signature-auto-activate '(:on-trigger-char :on-server-request))
+  (lsp-signature-render-documentation nil)
+  (lsp-eldoc-enable-hover nil)
+  (lsp-eldoc-render-all nil)
+  (lsp-semantic-tokens-enable t)
+  (lsp-headerline-breadcrumb-enable t)
+  (lsp-lens-enable t)
+  (lsp-inlay-hint-enable t)
+  ;; Rust Analyzer tuning
+  (lsp-rust-all-features t)
+  (lsp-rust-all-targets t)
+  (lsp-rust-analyzer-lru-capacity 1024)
+  (lsp-rust-analyzer-display-lifetime-elision-hints-enable "skip_trivial")
+  (lsp-rust-analyzer-display-lifetime-elision-hints-use-parameter-names t)
+  (lsp-rust-analyzer-closure-return-type-hints "always")
+  (lsp-rust-analyzer-discriminants-hints "always"))
+
+(use-package lsp-ui
+  :straight t
+  :commands lsp-ui-mode
+  :custom
+  (lsp-ui-doc-enable t)
+  (lsp-ui-doc-show-with-cursor nil)
+  (lsp-ui-doc-show-with-mouse t)
+  (lsp-ui-sideline-enable t)
+  (lsp-ui-sideline-show-diagnostics t)
+  (lsp-ui-sideline-show-hover nil)
+  (lsp-ui-sideline-show-code-actions nil))
+
+(provide 'init-lsp-mode)
+;;; init-lsp-mode.el ends here

@@ -187,6 +187,18 @@
         rust-format-goto-problem nil
         rust-format-on-save nil))
 
+(use-package rustic
+  :straight t
+  :mode ("\\.rs\\'" . rustic-mode)
+  :custom
+  (rustic-lsp-client (pcase cw-emacs-lsp-client
+                       ('lsp-mode 'lsp-mode)
+                       ('eglot 'eglot)
+                       (_ nil)))
+  (rustic-format-on-save-method #'rustic-format-buffer)
+  (rustic-cargo-use-last-stored-arguments t)
+  (rustic-analyzer-command '("rustup" "run" "stable" "rust-analyzer")))
+
 (use-package yaml-mode
   :straight t)
 

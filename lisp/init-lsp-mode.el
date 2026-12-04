@@ -83,7 +83,7 @@
   (lsp-headerline-breadcrumb-enable t)
   (lsp-headerline-breadcrumb-enable-diagnostics nil)
   (lsp-lens-enable t)
-  (lsp-inlay-hint-enable t)
+  (lsp-inlay-hint-enable nil)
   ;; Rust Analyzer tuning
   (lsp-rust-all-features t)
   (lsp-rust-all-targets t)

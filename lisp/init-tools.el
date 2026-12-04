@@ -55,13 +55,14 @@
 
 (use-package apheleia
   :straight t
-  :commands (apheleia-format-buffer)
+  :commands (apheleia-global-mode apheleia-mode apheleia-format-buffer)
+  :hook (after-init . apheleia-global-mode)
   :bind
   (:map prog-mode-map
         ("C-c C-f" . apheleia-format-buffer))
   :config
   (setf (alist-get 'rustfmt apheleia-formatters)
-      '("apheleia-from-project-root" "Cargo.lock" "cargo" "--quiet" "fmt" "--" "--quiet" "--emit" "stdout"))
+        '("apheleia-from-project-root" "Cargo.lock" "cargo" "--quiet" "fmt" "--" "--quiet" "--emit" "stdout"))
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
   (setf (alist-get 'python-mode apheleia-mode-alist) '(ruff-isort ruff))
   (setf (alist-get 'css-mode apheleia-mode-alist) 'prettier)

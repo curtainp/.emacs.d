@@ -182,6 +182,8 @@
 (use-package rust-mode
   :straight t
   :defer t
+  :bind (:map rust-mode-map
+              ("C-c C-f" . apheleia-format-buffer))
   :init
   (setq rust-mode-treesitter-derive t
         rust-format-goto-problem nil
@@ -195,7 +197,7 @@
                        ('lsp-mode 'lsp-mode)
                        ('eglot 'eglot)
                        (_ nil)))
-  (rustic-format-on-save-method #'rustic-format-buffer)
+  (rustic-format-trigger nil)
   (rustic-cargo-use-last-stored-arguments t)
   (rustic-analyzer-command '("rustup" "run" "stable" "rust-analyzer")))
 

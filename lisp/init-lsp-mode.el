@@ -30,6 +30,8 @@
          (zig-ts-mode . +lsp-zig-deferred)
          (lsp-completion-mode . +lsp-mode-setup-completion)
          (lsp-mode . lsp-enable-which-key-integration))
+  :bind (:map lsp-mode-map
+              ("C-c C-f" . apheleia-format-buffer))
   :custom
   (lsp-session-file (expand-file-name "var/lsp-session-v1" user-emacs-directory))
   (lsp-log-io nil)
@@ -37,6 +39,11 @@
   (lsp-keep-workspace-alive nil)
   ;; Completion: use Corfu + Cape instead of company-mode
   (lsp-completion-provider :none)
+  ;; Formatting: delegate to Apheleia instead of LSP
+  (lsp-enable-indentation nil)
+  (lsp-enable-on-type-formatting nil)
+  (lsp-before-save-edits nil)
+  (lsp-format-buffer-on-save nil)
   ;; UI & echo area behavior
   (lsp-modeline-code-actions-enable nil)
   (lsp-signature-auto-activate '(:on-trigger-char :on-server-request))

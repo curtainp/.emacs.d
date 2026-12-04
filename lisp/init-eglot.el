@@ -26,6 +26,7 @@
          (zig-ts-mode . +eglot-zig-ensure))
   :bind
   (:map eglot-mode-map
+        ("C-c C-f" . apheleia-format-buffer)
         ("C-c e i" . eglot-find-implementation)
         ("C-c e a" . refactor)
         ("C-c e r" . eglot-rename))

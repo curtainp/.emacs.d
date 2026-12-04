@@ -55,8 +55,7 @@
 
 (use-package apheleia
   :straight t
-  :commands (apheleia-global-mode apheleia-mode apheleia-format-buffer)
-  :hook (after-init . apheleia-global-mode)
+  :commands (apheleia-format-buffer apheleia-mode apheleia-global-mode)
   :bind
   (:map prog-mode-map
         ("C-c C-f" . apheleia-format-buffer))

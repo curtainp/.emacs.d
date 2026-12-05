@@ -92,6 +92,7 @@
   (cl-callf append diredfl-compressed-extensions '(".zst" ".rar" ".7z" ".cab" ".arc" ".zoo")))
 
 (use-package dwim-shell-command
+  :disabled
   :straight t
   :defer 30
   :bind (([remap shell-command] . dwim-shell-command)

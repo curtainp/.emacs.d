@@ -88,7 +88,8 @@
   (lsp-semantic-tokens-enable t)
   (lsp-headerline-breadcrumb-enable t)
   (lsp-headerline-breadcrumb-enable-diagnostics nil)
-  (lsp-lens-enable t)
+  (lsp-lens-enable nil)                 ;; disable run/debug/references lenses
+  (lsp-log-max nil)                     ;; disable log
   (lsp-inlay-hint-enable nil)
   ;; Rust Analyzer tuning
   (lsp-rust-all-features t)

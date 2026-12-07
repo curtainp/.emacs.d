@@ -61,7 +61,8 @@
          (lsp-diagnostics-mode . +lsp-mode-setup-flymake)
          (lsp-mode . lsp-enable-which-key-integration))
   :bind (:map lsp-mode-map
-              ("C-c C-f" . apheleia-format-buffer))
+              ("C-c C-f" . apheleia-format-buffer)
+              ("C-c ! g" . +lsp-request-diagnostics))
   :custom
   (lsp-session-file (expand-file-name "var/lsp-session-v1" user-emacs-directory))
   (lsp-log-io nil)
@@ -109,7 +110,63 @@
                     "textDocument/semanticTokens/full/delta"
                     "textDocument/semanticTokens/range"))
     (setf (alist-get method lsp-method-requirements nil nil #'equal)
-          '(:capability :semanticTokensProvider))))
+          '(:capability :semanticTokensProvider)))
+
+  ;; `lsp-mode' calls `lsp-diagnostics--request-pull-diagnostics' immediately on
+  ;; every keystroke in `lsp--after-change' (ignoring `lsp-idle-delay').
+  ;; Debounce it onto a dedicated idle timer, or set the delay to nil for manual-only.
+  (defcustom +lsp-pull-diagnostics-idle-delay 1.5
+    "Seconds of idle time before requesting LSP pull diagnostics.
+Set to nil to disable automatic pull diagnostics and run them manually
+with `+lsp-request-diagnostics' (`C-c ! g')."
+    :type '(choice (number :tag "Idle seconds")
+                   (const :tag "Manual only" nil))
+    :group 'lsp-mode)
+
+  (defvar-local +lsp-pull-diagnostics--timer nil)
+  (defvar-local +lsp-pull-diagnostics--workspaces nil)
+  (defvar +lsp-pull-diagnostics--force nil)
+
+  (defun +lsp-debounce-pull-diagnostics (orig-fn workspace)
+    "Debounce `lsp-diagnostics--request-pull-diagnostics' until truly idle."
+    (if +lsp-pull-diagnostics--force
+        (funcall orig-fn workspace)
+      (when (timerp +lsp-pull-diagnostics--timer)
+        (cancel-timer +lsp-pull-diagnostics--timer)
+        (setq +lsp-pull-diagnostics--timer nil))
+      (when (numberp +lsp-pull-diagnostics-idle-delay)
+        (cl-pushnew workspace +lsp-pull-diagnostics--workspaces :test #'eq)
+        (let ((buf (current-buffer)))
+          (setq +lsp-pull-diagnostics--timer
+                (run-with-idle-timer
+                 +lsp-pull-diagnostics-idle-delay
+                 nil
+                 (lambda ()
+                   (when (buffer-live-p buf)
+                     (with-current-buffer buf
+                       (setq +lsp-pull-diagnostics--timer nil)
+                       (let ((workspaces (prog1 (nreverse +lsp-pull-diagnostics--workspaces)
+                                           (setq +lsp-pull-diagnostics--workspaces nil)))
+                             (active (lsp-workspaces)))
+                         (dolist (ws workspaces)
+                           (when (memq ws active)
+                             (with-lsp-workspace ws
+                               (funcall orig-fn ws))))))))))))))
+
+  (defun +lsp-request-diagnostics ()
+    "Manually request LSP pull diagnostics for the current buffer."
+    (interactive)
+    (when (timerp +lsp-pull-diagnostics--timer)
+      (cancel-timer +lsp-pull-diagnostics--timer)
+      (setq +lsp-pull-diagnostics--timer nil))
+    (setq +lsp-pull-diagnostics--workspaces nil)
+    (let ((+lsp-pull-diagnostics--force t))
+      (dolist (ws (lsp-workspaces))
+        (with-lsp-workspace ws
+          (lsp-diagnostics--request-pull-diagnostics ws)))))
+
+  (advice-add #'lsp-diagnostics--request-pull-diagnostics
+              :around #'+lsp-debounce-pull-diagnostics))
 
 (use-package lsp-ui
   :straight t

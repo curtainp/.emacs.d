@@ -287,7 +287,7 @@
   :commands (ghostel ghostel-compile-global-mode)
   :hook ((emacs-startup . ghostel-compile-global-mode)
          (after-init . ghostel-status-indicator-mode))
-  :bind (("C-x m" . ghostel)
+  :bind (
          :map ghostel-semi-char-mode-map
          ("C-s" . consult-line)
          ("M-o" . ace-window))
@@ -300,6 +300,7 @@
   )
 
 (use-package ghostel-tmux
+  :disabled
   :straight (:host github :repo "dakra/ghostel-tmux")
   :after ghostel
   :custom
@@ -327,6 +328,26 @@
                       ((plist-get window :activity) "#")
                       (t ""))
                 (or (plist-get window :status) "")))))
+
+(use-package rexel
+  :straight (:host github :repo "dakra/rexel" :files (:defaults "extensions/consult-rexel/*.el"))
+  :hook (after-init . consult-rexel-mode)
+  :bind-keymap ("C-c C-r" . rexel-prefix-map)
+  :bind (("C-x m" . consult-rexel)
+         :map project-prefix-map
+         ("r" . consult-rexel--project)
+         :map rexel-prefix-map
+         ("r" . consult-rexel)
+         ("t" . consult-rexel-tab))
+  :config
+  (add-to-list 'project-switch-commands '(consult-rexel-project "Rexel") t)
+  :custom
+  ;; show a session's focused block instead of asking what to show
+  (rexel-attach-display 'focused)
+  ;; In a project, M-x rexel uses the project's session
+  (rexel-default-session-function #'rexel-project-session-label)
+  ;; TODO: add remote server, e.g. over Tailscale or ssh
+  )
 
 
 (use-package mermaid-mode

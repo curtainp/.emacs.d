@@ -115,7 +115,7 @@
   ;; `lsp-mode' calls `lsp-diagnostics--request-pull-diagnostics' immediately on
   ;; every keystroke in `lsp--after-change' (ignoring `lsp-idle-delay').
   ;; Debounce it onto a dedicated idle timer, or set the delay to nil for manual-only.
-  (defcustom +lsp-pull-diagnostics-idle-delay 1.5
+  (defcustom +lsp-pull-diagnostics-idle-delay nil
     "Seconds of idle time before requesting LSP pull diagnostics.
 Set to nil to disable automatic pull diagnostics and run them manually
 with `+lsp-request-diagnostics' (`C-c ! g')."

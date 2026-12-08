@@ -316,6 +316,7 @@
   :straight nil
   :custom
   (display-line-numbers-type 'relative)
+  (pixel-scroll-precision-mode t)
   :hook ((prog-mode
           conf-mode toml-ts-mode
           yaml-mode yaml-ts-mode)

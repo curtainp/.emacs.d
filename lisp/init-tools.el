@@ -352,4 +352,15 @@
   :config
   (global-advent-mode 1))
 
+(use-package syscall
+  :straight (:host github :repo "guitmz/syscall.el")
+  :bind-keymap ("C-c s" . syscall-command-map)
+  :hook ((c-mode c-ts-mode asm-mode) . syscall-eldoc-mode)
+  :config
+  (setq syscall-default-arch "x64"
+        syscall-default-kernel nil      ;; nil for the latest
+        syscall-auto-update-interval 30 ;; days between refreshes, nil to turn them off
+        syscall-eldoc-bare-names nil    ;; t to match plain names like `read' too
+        syscall-cache-directory (expand-file-name "var/syscall/" user-emacs-directory)))
+
 (provide 'init-tools)

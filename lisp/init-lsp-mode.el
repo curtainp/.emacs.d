@@ -6,6 +6,8 @@
   :straight t
   :commands (lsp lsp-deferred)
   :init
+  (setq lsp-use-plists t)
+
   (defun +lsp-zig-deferred ()
     "Start `lsp-mode' for Zig without semantic tokens or inlay hints."
     ;; ZLS 0.17.0 can panic in type analysis for either request.
@@ -18,8 +20,10 @@
     (when lsp-completion-mode
       (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
             '(orderless))
+      ;; Use `string-prefix-p' so extending the current prefix reuses the cached
+      ;; completion table instead of forcing a synchronous LSP round-trip per char.
       (setq-local completion-at-point-functions
-                  (cons (cape-capf-buster #'lsp-completion-at-point)
+                  (cons (cape-capf-buster #'lsp-completion-at-point #'string-prefix-p)
                         (remq #'lsp-completion-at-point
                               completion-at-point-functions)))))
   ;; Like built-in `eglot-flymake-backend', this backend only reads diagnostics
@@ -166,7 +170,39 @@ with `+lsp-request-diagnostics' (`C-c ! g')."
           (lsp-diagnostics--request-pull-diagnostics ws)))))
 
   (advice-add #'lsp-diagnostics--request-pull-diagnostics
-              :around #'+lsp-debounce-pull-diagnostics))
+              :around #'+lsp-debounce-pull-diagnostics)
+
+  ;; emacs-lsp-booster: offload JSON parsing into Elisp bytecode in a Rust sidecar.
+  (defun +lsp-booster-advice-json-parse (old-fn &rest args)
+    "Parse `emacs-lsp-booster' bytecode when present, otherwise call OLD-FN."
+    (or
+     (when (equal (following-char) ?#)
+       (let ((bytecode (read (current-buffer))))
+         (when (byte-code-function-p bytecode)
+           (funcall bytecode))))
+     (apply old-fn args)))
+
+  (advice-add (if (progn (require 'json)
+                         (fboundp 'json-parse-buffer))
+                  #'json-parse-buffer
+                #'json-read)
+              :around #'+lsp-booster-advice-json-parse)
+
+  (defun +lsp-booster-advice-final-command (old-fn cmd &optional test?)
+    "Prepend `emacs-lsp-booster' to LSP server CMD when available."
+    (let ((orig-result (funcall old-fn cmd test?)))
+      (if (and (not test?)
+               (not (file-remote-p default-directory))
+               lsp-use-plists
+               (not (functionp 'json-rpc-connection))
+               (executable-find "emacs-lsp-booster"))
+          (let* ((prog (car orig-result))
+                 (resolved (or (executable-find prog) prog)))
+            (cl-list* "emacs-lsp-booster" "--" resolved (cdr orig-result)))
+        orig-result)))
+
+  (advice-add #'lsp-resolve-final-command
+              :around #'+lsp-booster-advice-final-command))
 
 (use-package lsp-ui
   :straight t
@@ -176,6 +212,7 @@ with `+lsp-request-diagnostics' (`C-c ! g')."
   (lsp-ui-doc-show-with-cursor nil)
   (lsp-ui-doc-show-with-mouse t)
   (lsp-ui-sideline-enable t)
+  (lsp-ui-sideline-delay 0.5)
   (lsp-ui-sideline-show-diagnostics t)
   (lsp-ui-sideline-show-hover nil)
   (lsp-ui-sideline-show-code-actions nil)

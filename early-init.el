@@ -13,8 +13,12 @@
 
 (add-hook 'emacs-startup-hook
           (lambda ()
-            (setq gc-cons-threshold (* 32 1024 1024)
+            (setq gc-cons-threshold (* 100 1024 1024)
                   gc-cons-percentage 0.1)) 105)
+
+;; Must be set before `lsp-mode' is byte-compiled or loaded so macros expand
+;; to fast plist accessors (also required for `emacs-lsp-booster').
+(setenv "LSP_USE_PLISTS" "true")
 
 (setq load-prefer-newer noninteractive)
 

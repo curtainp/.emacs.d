@@ -35,3 +35,4 @@
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+/chirp/

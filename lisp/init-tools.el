@@ -363,4 +363,11 @@
         syscall-eldoc-bare-names nil    ;; t to match plain names like `read' too
         syscall-cache-directory (expand-file-name "var/syscall/" user-emacs-directory)))
 
+(use-package chirp
+  :straight (:host github :repo "LuciusChen/chirp")
+  :commands (chirp chirp-login chirp-logout)
+  :config
+  (setq chirp-x-cookie-browser 'librewolf
+        chirp-cache-directory (expand-file-name "var/chirp/" user-emacs-directory)))
+
 (provide 'init-tools)

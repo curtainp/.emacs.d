@@ -366,6 +366,7 @@
   :commands (cve-tracer4notes cve-tracer4notes-update cve-tracer4notes-fetch-cve))
 
 (use-package advent-mode
+  :disabled
   :straight (:host github :repo "vkazanov/advent-mode")
   :custom
   (advent-root-dir "~/workspace/projects/aoc")

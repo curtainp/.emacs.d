@@ -13,12 +13,35 @@
 
 (use-package agent-shell
   :straight t
-  :commands (agent-shell
-             agent-shell-antigravity-start-agent
-             agent-shell-deepseek-start-agent
-             agent-shell-list-buffers
-             agent-shell-restore-all-sessions
-             agent-shell-quick-prompt)
+  :bind (:prefix-map +agent-shell-prefix-map
+         :prefix "C-c a"
+         ;; Launch & navigation
+         ("a" . agent-shell)
+         ("t" . agent-shell-toggle)
+         ("g" . agent-shell-antigravity-start-agent)
+         ("D" . agent-shell-deepseek-start-agent)
+         ("n" . agent-shell-new-shell)
+         ("w" . agent-shell-new-worktree-shell)
+         ("b" . agent-shell-switch-buffer)
+         ("l" . agent-shell-list-buffers)
+         ("c" . agent-shell-prompt-compose)
+         ("q" . agent-shell-quick-prompt)
+         ;; Send context
+         ("d" . agent-shell-send-dwim)
+         ("r" . agent-shell-send-region)
+         ("f" . agent-shell-send-current-file)
+         ("F" . agent-shell-send-other-file)
+         ("i" . agent-shell-send-clipboard-image)
+         ("s" . agent-shell-send-screenshot)
+         ("!" . agent-shell-insert-shell-command-output)
+         ;; Session & diagnostics
+         ("R" . agent-shell-restore-all-sessions)
+         ("k" . agent-shell-fork)
+         ("u" . agent-shell-show-usage)
+         ("o" . agent-shell-open-transcript)
+         ("L" . agent-shell-toggle-logging)
+         ("T" . agent-shell-view-traffic)
+         ("h" . agent-shell-help-menu))
   :preface
   (defun +agent-shell-setup-completion ()
     "Use Corfu for agent-shell candidates without completing ordinary prose."

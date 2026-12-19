@@ -1,8 +1,24 @@
 ;;; init-tools.el -*- lexical-binding: t -*-
 
+;; Note: agent-shell 1.0+ enforces minimum versions of `shell-maker' and `acp'
+;; at startup.  When updating with straight.el, run
+;; `M-x straight-pull-package-and-deps RET agent-shell' so dependencies stay in sync.
+(use-package shell-maker
+  :straight t
+  :defer t)
+
+(use-package acp
+  :straight t
+  :defer t)
+
 (use-package agent-shell
   :straight t
-  :commands (agent-shell)
+  :commands (agent-shell
+             agent-shell-antigravity-start-agent
+             agent-shell-deepseek-start-agent
+             agent-shell-list-buffers
+             agent-shell-restore-all-sessions
+             agent-shell-quick-prompt)
   :preface
   (defun +agent-shell-setup-completion ()
     "Use Corfu for agent-shell candidates without completing ordinary prose."
@@ -19,30 +35,35 @@
     (dolist (key '("TAB" "<tab>" "RET" "<return>"))
       (keymap-set corfu-map key #'corfu-insert))
     (corfu-mode 1))
+
+  (defun +agent-shell-deepseek-api-key ()
+    "Return the DeepSeek API key from `~/.config/deepseek/key.txt' or env."
+    (let ((key-file (expand-file-name "~/.config/deepseek/key.txt")))
+      (or (and (file-readable-p key-file)
+               (with-temp-buffer
+                 (insert-file-contents key-file)
+                 (let ((key (string-trim (buffer-string))))
+                   (unless (string-empty-p key) key))))
+          (getenv "DEEPSEEK_API_KEY")
+          (user-error "DeepSeek API key not found in %s or DEEPSEEK_API_KEY"
+                      key-file))))
   :hook ((agent-shell-mode agent-shell-viewport-edit-mode)
          . +agent-shell-setup-completion)
   :config
-  (setq agent-shell-openai-authentication
-        (agent-shell-openai-make-authentication :login t))
+  ;; Limit `M-x agent-shell' picker to Antigravity and DeepSeek, prompting each time.
+  (setq agent-shell-agent-configs
+        (list #'agent-shell-antigravity-make-agent-config
+              #'agent-shell-deepseek-make-agent-config)
+        agent-shell-preferred-agent-config nil)
+
+  ;; Antigravity: uses native `agy acp' (`agent-shell-antigravity-acp-command' default).
   (setq agent-shell-antigravity-authentication
         (agent-shell-antigravity-make-authentication :login t))
-  ;; Resolve the local installation independently of Emacs' exec-path.
-  (let ((server (expand-file-name "~/.local/bin/agy_acp_server.par")))
-    (when (file-executable-p server)
-      (setq agent-shell-antigravity-acp-command
-            (cons (file-truename server)
-                  (when (eq system-type 'gnu/linux) '("--uid="))))
-      ;; The standalone server needs an explicit path to its companion.
-      (let ((harness (expand-file-name
-                      "localharness_external"
-                      (file-name-directory (file-truename server)))))
-        (when (file-executable-p harness)
-          (let ((process-environment agent-shell-antigravity-environment))
-            (setenv "ANTIGRAVITY_HARNESS_PATH" harness)
-            (setq agent-shell-antigravity-environment process-environment))))))
-  (setq agent-shell-google-authentication
-        (agent-shell-google-make-authentication :login t))
-  )
+
+  ;; DeepSeek Harness: uses `dsh --profile acp' (`agent-shell-deepseek-acp-command' default).
+  (setq agent-shell-deepseek-authentication
+        (agent-shell-deepseek-make-authentication
+         :api-key #'+agent-shell-deepseek-api-key)))
 
 (use-package emureader
   :straight t)

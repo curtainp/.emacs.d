@@ -86,6 +86,19 @@
          "gI" 'eglot-find-implementation
          "K"  'eldoc-doc-buffer
          "gp" 'xref-find-definitions-other-window)))
+    ('vowls
+     (with-eval-after-load 'vowls
+       (evil-define-key '(normal visual) 'global
+         "ga" 'vowls-code-actions
+         "gd" 'xref-find-definitions
+         "gr" 'vowls-find-references
+         "gR" 'vowls-rename
+         "[d" 'flymake-goto-prev-error
+         "]d" 'flymake-goto-next-error
+         "gi" 'vowls-find-implementation
+         "gI" 'vowls-find-implementation
+         "K"  'eldoc-doc-buffer
+         "gp" 'xref-find-definitions-other-window)))
     ('lsp-mode
      (with-eval-after-load 'lsp-mode
        (evil-define-key '(normal visual) 'global

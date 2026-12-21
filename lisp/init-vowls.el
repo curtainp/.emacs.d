@@ -26,6 +26,26 @@
 
   (with-eval-after-load 'vowls-diagnostics
     (advice-add #'vowls--diagnostics-setup :before #'+vowls-clear-flymake-backends))
+
+  (defun +vowls-completion-table-advice (orig-fn session)
+    "Fix `test-completion' when candidate label differs from `filterText'.
+`corfu-complete' calls `test-completion' (action `lambda') on the inserted
+candidate label before calling `corfu--done' and `:exit-function'.  Upstream
+`vowls--completion-table' filters candidates by matching the label against each
+candidate's `filterText', which returns nil for function labels containing
+parameter signatures (e.g. \"printf(const char *fmt, ...)\").  That leaves
+Corfu open and prevents `vowls--completion-exit' (and `yas-expand-snippet')
+from running."
+    (let ((table (funcall orig-fn session)))
+      (lambda (string pred action)
+        (if (eq action 'lambda)
+            (cl-some (lambda (entry)
+                       (test-completion string (vowls--answer-candidates (cdr entry)) pred))
+                     (vowls--session-answers session))
+          (funcall table string pred action)))))
+
+  (with-eval-after-load 'vowls-completion
+    (advice-add #'vowls--completion-table :around #'+vowls-completion-table-advice))
   :hook (((python-mode
            python-ts-mode
            rust-mode
@@ -75,7 +95,11 @@
       :workspace (:symbol (:search (:kind "all_symbols"
                                     :scope "workspace_and_dependencies")))
       :lru (:capacity 1024)
-      :diagnostics (:enable :json-false)))))
+      :diagnostics (:enable :json-false))))
+  :config
+  ;; Ensure `yas-expand-snippet' is fboundp before any server negotiates
+  ;; `:snippetSupport' during LSP `initialize'.
+  (require 'yasnippet nil t))
 
 (provide 'init-vowls)
 ;;; init-vowls.el ends here

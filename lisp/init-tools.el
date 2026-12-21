@@ -77,7 +77,8 @@
   (setq agent-shell-agent-configs
         (list #'agent-shell-antigravity-make-agent-config
               #'agent-shell-deepseek-make-agent-config)
-        agent-shell-preferred-agent-config nil)
+        agent-shell-preferred-agent-config nil
+        agent-shell-session-restore-verbosity 'full)
 
   ;; Antigravity: uses native `agy acp' (`agent-shell-antigravity-acp-command' default).
   (setq agent-shell-antigravity-authentication
